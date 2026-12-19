@@ -389,18 +389,20 @@
     }
 
     /* Place every photo around the middle in 3D. d = 0 is the active photo;
-       d > 0 sits on the left (next in RTL), d < 0 on the right (previous). */
+       d > 0 sits on the right (next in RTL), d < 0 on the left (previous).
+       Swiping left brings the next photo in from the right, so the photos
+       move left with the finger. */
     function render() {
       var maxI = GALLERY.length - 1;
       cards.forEach(function (card, i) {
         var d = i - position;
         var ad = Math.abs(d);
-        var x = -d * step;
+        var x = d * step;
         var tz = -Math.min(ad, 2.5) * 110;
-        var ry = Math.max(-1.45, Math.min(1.45, d)) * 46;
+        var ry = -Math.max(-1.45, Math.min(1.45, d)) * 46;
         var sc = 1 - Math.min(ad, 1.5) * 0.09;
-        var op = ad > 2.6 ? 0 : Math.max(0, 1 - ad * 0.3);
-        var shadeOp = Math.min(0.62, ad * 0.55);
+        var op = ad > 2.6 ? 0 : Math.max(0, 1 - ad * 0.32);
+        var shadeOp = Math.min(0.68, ad * 0.6);
 
         card.style.transform =
           'translate(-50%,-50%) translate3d(' + x.toFixed(1) + 'px,0,' + tz.toFixed(1) + 'px)' +
@@ -447,7 +449,7 @@
       if (Math.abs(dx) > 6) dragMoved = true;
 
       var maxI = GALLERY.length - 1;
-      var next = dragStartPos - dx / step;  /* dragging left moves to the next photo */
+      var next = dragStartPos - dx / step;  /* dragging left moves the photos left (next photo comes in) */
       if (next < 0) next = next * 0.35;     /* soft resistance at the two ends */
       if (next > maxI) next = maxI + (next - maxI) * 0.35;
       position = next;
@@ -487,7 +489,7 @@
       if (e.pointerType === 'mouse' && activePointer === e.pointerId) endDrag(e);
     });
 
-    /* Keyboard: in RTL the next photo sits on the left. */
+    /* Keyboard: in RTL the next photo sits on the right, so ArrowLeft goes forward. */
     stage.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowLeft') { show(current + 1); e.preventDefault(); }
       else if (e.key === 'ArrowRight') { show(current - 1); e.preventDefault(); }

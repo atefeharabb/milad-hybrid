@@ -625,13 +625,16 @@ input,textarea{font:inherit}
 }
 .sheet__front::after{
   content:"";position:absolute;inset:0;pointer-events:none;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.45),inset 0 0 70px rgba(0,24,40,.20);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.45);
   border-radius:inherit;
 }
+/* The active middle photo is always fully clear; only the side photos dim. */
+.sheet.is-active{z-index:2;opacity:1!important}
+.sheet.is-active .sheet__shade{opacity:0!important}
 .sheet__img{width:100%;height:100%;object-fit:cover;filter:saturate(.94) contrast(1.02)}
 .sheet__overlay{
   position:absolute;inset:0;z-index:1;
-  background:linear-gradient(to top,rgba(0,30,20,.9) 0%,rgba(0,30,20,.42) 26%,transparent 58%);
+  background:linear-gradient(to top,rgba(0,30,20,.86) 0%,rgba(0,30,20,.3) 15%,transparent 32%);
 }
 .sheet__meta{
   position:absolute;inset-block-end:0;inset-inline:0;z-index:2;
@@ -908,7 +911,11 @@ a.contact-card:hover .contact-card__arrow{opacity:1;transform:translateX(-4px)}
   padding-block-start:20px;border-block-start:1px solid rgba(255,255,255,.10);
   font-size:.76rem;color:rgba(198,232,210,.66);
 }
+.footer__sign{display:grid;gap:5px;justify-items:end}
 .footer__credit{display:inline-flex;align-items:center;gap:7px;color:rgba(205,236,216,.7)}
+.footer__mail{font-size:.76rem;color:rgba(205,236,216,.7)}
+.footer__mail a{color:var(--accent);direction:ltr;unicode-bidi:embed}
+.footer__mail a:hover{color:#fff}
 .velnix{
   font-family:"Vazirmatn","Segoe UI",Tahoma,sans-serif;
   font-weight:900;font-size:.95rem;letter-spacing:.02em;
@@ -1060,6 +1067,7 @@ a.contact-card:hover .contact-card__arrow{opacity:1;transform:translateX(-4px)}
   .footer__top{grid-template-columns:1fr;gap:26px}
   .footer__logo{height:42px}
   .footer__bottom{flex-direction:column;align-items:flex-start;gap:8px;text-align:start}
+  .footer__sign{justify-items:start}
   .fabs{inset-block-end:calc(14px + env(safe-area-inset-bottom,0px));inset-inline-start:14px;flex-direction:row}
   .fab{width:50px;height:50px}
   .fab__label{display:none}
