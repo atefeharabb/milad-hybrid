@@ -582,41 +582,40 @@ input,textarea{font:inherit}
 .gallery__meta dd{font-size:.86rem;font-weight:700;color:var(--navy)}
 
 
-.gallery__book{min-width:0;width:100%;justify-self:center;max-width:560px}
+.gallery__book{min-width:0;width:100%;justify-self:center;max-width:620px}
 .book{position:relative;isolation:isolate}
+/* Coverflow: the active photo stands upright in the middle, and the photo
+   before and after it stay visible at the sides, turned away in 3D and dimmed,
+   so it is clear there are more photos to swipe through. */
 .book__stage{
-  position:relative;z-index:1;
-  display:flex;gap:clamp(12px,2.4vw,20px);
-  overflow-x:auto;overflow-y:hidden;
-  scroll-snap-type:x mandatory;
-  scroll-behavior:smooth;
-  overscroll-behavior-x:contain;
-  padding-block:16px 8px;
-  -webkit-overflow-scrolling:touch;
-  scrollbar-width:none;
-  outline-offset:6px;
+  position:relative;z-index:1;direction:ltr;
+  width:100%;aspect-ratio:40/33;
+  perspective:1500px;perspective-origin:50% 46%;
+  overflow:hidden;
+  touch-action:pan-y;
   cursor:grab;
-}
-.book__stage::-webkit-scrollbar{display:none}
-.book__stage:focus-visible{outline:2px solid var(--green-dark)}
-.book__stage.is-dragging{
-  cursor:grabbing;
-  scroll-snap-type:none;
-  scroll-behavior:auto;
+  outline-offset:-4px;
   -webkit-user-select:none;user-select:none;
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 7%,#000 93%,transparent 100%);
+  mask-image:linear-gradient(to right,transparent 0,#000 7%,#000 93%,transparent 100%);
 }
-.book__stage.is-scrolling .sheet{transition:none}
+.book__stage.is-dragging{cursor:grabbing}
+.book__stage:focus-visible{outline:2px solid var(--green-dark)}
 
 .sheet{
-  position:relative;flex:0 0 auto;
-  width:min(84%,430px);aspect-ratio:4/5;
-  scroll-snap-align:center;
+  position:absolute;top:50%;left:50%;
+  width:min(66%,420px);aspect-ratio:4/5;
   border-radius:var(--r-md);
-  transform:perspective(1300px) rotateY(var(--ry,0deg)) translateZ(var(--tz,0px)) scale(var(--sc,1));
-  opacity:var(--op,1);
-  will-change:transform;
-  transition:transform .4s var(--ease),opacity .4s var(--ease);
+  transform:translate(-50%,-50%);
+  transform-origin:50% 50%;
+  opacity:1;
+  will-change:transform,opacity;
+  cursor:pointer;
+  transition:transform .62s cubic-bezier(.22,.8,.24,1),opacity .62s cubic-bezier(.22,.8,.24,1);
 }
+.book__stage.is-dragging .sheet{transition:none;cursor:grabbing}
+.sheet.is-far{visibility:hidden}
+.sheet img{-webkit-user-drag:none;user-select:none;pointer-events:none}
 
 .sheet__face{
   position:absolute;inset:0;overflow:hidden;
@@ -637,7 +636,16 @@ input,textarea{font:inherit}
 .sheet__meta{
   position:absolute;inset-block-end:0;inset-inline:0;z-index:2;
   padding:20px clamp(16px,3vw,26px) 18px;color:#fff;
+  transition:opacity .4s var(--ease),transform .4s var(--ease);
 }
+.sheet:not(.is-active) .sheet__meta{opacity:0;transform:translateY(10px)}
+.sheet__shade{
+  position:absolute;inset:0;z-index:3;border-radius:inherit;pointer-events:none;
+  opacity:0;
+  background:linear-gradient(to left,rgba(2,20,14,.94),rgba(2,20,14,.58));
+  transition:opacity .62s cubic-bezier(.22,.8,.24,1);
+}
+.book__stage.is-dragging .sheet__shade{transition:none}
 .sheet__kicker{
   display:inline-flex;align-items:center;gap:7px;
   font-size:.64rem;font-weight:700;color:var(--accent);margin-block-end:6px;
@@ -982,7 +990,6 @@ a.contact-card:hover .contact-card__arrow{opacity:1;transform:translateX(-4px)}
   .service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .gallery__layout{grid-template-columns:1fr;gap:32px}
   .gallery__intro{max-width:none}
-  .gallery__book{max-width:520px}
   .gallery__meta{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
   .gallery__meta>div{flex-direction:column;align-items:flex-start;gap:2px}
   .video-layout{grid-template-columns:1fr;gap:18px}
@@ -1027,7 +1034,6 @@ a.contact-card:hover .contact-card__arrow{opacity:1;transform:translateX(-4px)}
   .brief{padding-block-start:16px}
   .service-grid{grid-template-columns:1fr}
   .gallery__book{max-width:none}
-  .sheet{width:min(86%,330px)}
   .book__captionbar{flex-direction:column;align-items:flex-start}
   .book__dots{justify-content:flex-start;padding-block-start:0}
   .gallery__meta{grid-template-columns:1fr 1fr}
@@ -1062,7 +1068,6 @@ a.contact-card:hover .contact-card__arrow{opacity:1;transform:translateX(-4px)}
 
 @media (max-width:380px){
   .brand__name{font-size:1rem}
-  .sheet{width:min(88%,300px)}
 }
 
 /* ---------- 23. Reduced motion ---------- */

@@ -4,7 +4,7 @@
    - sticky glass header + mobile navigation
    - scroll reveal, hero parallax, active nav link
    - animated counters (Persian digits)
-   - 3D newspaper page-flip gallery (auto / arrows / dots / swipe / keyboard)
+   - 3D coverflow gallery (side photos visible, swipe / drag / dots / keyboard)
    - video playlist with muted autoplay on view
    ========================================================= */
 (function () {
@@ -275,8 +275,14 @@
   if (stage && captionEl) {
     var cards = [];
     var dots = [];
-    var current = 0;
-    var frame = 0;
+    var current = 0;   /* snapped photo index */
+    var position = 0;  /* continuous position while dragging (e.g. 2.4) */
+    var step = 200;    /* distance in px between two photo centres */
+    var activePointer = null;
+    var dragStartX = 0;
+    var dragStartPos = 0;
+    var dragMoved = false;
+    var suppressClick = false;
 
     GALLERY.forEach(function (item, i) {
       var card = doc.createElement('div');
@@ -292,6 +298,7 @@
       img.alt = item.alt;
       img.loading = i < 3 ? 'eager' : 'lazy';
       img.decoding = 'async';
+      img.draggable = false;
       img.width = 800;
       img.height = 1000;
 
@@ -318,17 +325,31 @@
       backdrop.src = encodePath(item.src);
       backdrop.alt = '';
       backdrop.setAttribute('aria-hidden', 'true');
+      backdrop.draggable = false;
       backdrop.loading = 'lazy';
       backdrop.decoding = 'async';
+
+      /* Dark layer that dims the side photos so the middle one stands out. */
+      var shade = doc.createElement('span');
+      shade.className = 'sheet__shade';
+      shade.setAttribute('aria-hidden', 'true');
 
       front.appendChild(backdrop);
       front.appendChild(img);
       front.appendChild(overlay);
       front.appendChild(meta);
+      front.appendChild(shade);
 
       card.appendChild(front);
+
+      card.addEventListener('click', function () {
+        if (suppressClick) return;
+        if (i !== current) show(i);
+      });
+
       stage.appendChild(card);
       cards.push(card);
+      card.__shade = shade;
     });
 
     if (totalEl) totalEl.textContent = toFa(GALLERY.length);
@@ -342,7 +363,7 @@
         dot.setAttribute('aria-label', 'نمایش تصویر ' + toFa(i + 1));
         if (i === 0) dot.setAttribute('aria-current', 'true');
         dot.addEventListener('click', function () {
-          goTo(i);
+          show(i);
         });
         dotsEl.appendChild(dot);
         dots.push(dot);
@@ -360,109 +381,137 @@
       });
     }
 
-    /* 3D depth: a photo turns and recedes as it drifts away from the middle. */
-    function layout() {
-      frame = 0;
-      var box = stage.getBoundingClientRect();
-      var mid = box.left + box.width / 2;
-      var span = box.width || 1;
-      var nearest = current;
-      var nearestGap = Infinity;
+    function measure() {
+      if (!cards.length) return;
+      var w = stage.clientWidth || 560;
+      var cw = cards[0].offsetWidth || w * 0.66;
+      step = Math.max(1, cw * 0.58);
+    }
 
-      cards.forEach(function (card) {
-        var box2 = card.getBoundingClientRect();
-        var offset = ((box2.left + box2.width / 2) - mid) / span;
-        var abs = Math.min(1, Math.abs(offset));
-        var turn = Math.max(-1, Math.min(1, offset));
-        card.style.setProperty('--ry', (-turn * 17).toFixed(2) + 'deg');
-        card.style.setProperty('--tz', (-abs * 120).toFixed(1) + 'px');
-        card.style.setProperty('--sc', (1 - abs * 0.09).toFixed(3));
-        card.style.setProperty('--op', (1 - abs * 0.4).toFixed(3));
-        var gap = Math.abs(box2.left + box2.width / 2 - mid);
-        if (gap < nearestGap) { nearestGap = gap; nearest = Number(card.getAttribute('data-index')); }
+    /* Place every photo around the middle in 3D. d = 0 is the active photo;
+       d > 0 sits on the left (next in RTL), d < 0 on the right (previous). */
+    function render() {
+      var maxI = GALLERY.length - 1;
+      cards.forEach(function (card, i) {
+        var d = i - position;
+        var ad = Math.abs(d);
+        var x = -d * step;
+        var tz = -Math.min(ad, 2.5) * 110;
+        var ry = Math.max(-1.45, Math.min(1.45, d)) * 46;
+        var sc = 1 - Math.min(ad, 1.5) * 0.09;
+        var op = ad > 2.6 ? 0 : Math.max(0, 1 - ad * 0.3);
+        var shadeOp = Math.min(0.62, ad * 0.55);
+
+        card.style.transform =
+          'translate(-50%,-50%) translate3d(' + x.toFixed(1) + 'px,0,' + tz.toFixed(1) + 'px)' +
+          ' rotateY(' + ry.toFixed(2) + 'deg) scale(' + sc.toFixed(3) + ')';
+        card.style.opacity = op.toFixed(3);
+        card.style.pointerEvents = ad > 1.6 ? 'none' : '';
+        if (card.__shade) card.__shade.style.opacity = shadeOp.toFixed(3);
+        card.classList.toggle('is-active', i === current);
+        card.classList.toggle('is-far', ad > 2.6);
+        card.setAttribute('aria-hidden', i === current ? 'false' : 'true');
       });
-
-      if (nearest !== current) {
-        current = nearest;
-        syncUI();
-      }
+      stage.setAttribute('data-current', String(current));
+      stage.setAttribute('aria-label',
+        'گالری کارگاه؛ تصویر ' + toFa(current + 1) + ' از ' + toFa(maxI + 1) +
+        '. برای تصویر بعدی بکشید یا از کلیدهای جهت‌دار استفاده کنید.');
     }
 
-    function requestLayout() {
-      if (frame) return;
-      frame = window.setTimeout(function () {
-        frame = 0;
-        layout();
-      }, 16);
+    function show(index) {
+      var maxI = GALLERY.length - 1;
+      current = Math.max(0, Math.min(maxI, index));
+      position = current;
+      syncUI();
+      render();
     }
 
-    function goTo(index) {
-      var card = cards[index];
-      if (!card) return;
-      card.scrollIntoView({
-        behavior: reduceMotion ? 'auto' : 'smooth',
-        inline: 'center',
-        block: 'nearest'
-      });
-    }
-
-    /* Track the strip while it moves, then settle once it stops. */
-    var settle = 0;
-
-    stage.addEventListener('scroll', function () {
-      stage.classList.add('is-scrolling');
-      requestLayout();
-      window.clearTimeout(settle);
-      settle = window.setTimeout(function () {
-        stage.classList.remove('is-scrolling');
-        layout();
-      }, 140);
-    }, { passive: true });
-
-    window.addEventListener('resize', requestLayout);
-    if ('ResizeObserver' in window) {
-      new ResizeObserver(requestLayout).observe(stage);
-    }
-
-    /* Desktop: the strip can be dragged with the mouse, like a swipe. */
-    var rtl = getComputedStyle(stage).direction === 'rtl';
-    var dragFrom = 0;
-    var dragStartX = 0;
-    var dragging = false;
-
+    /* --- drag / swipe: the photos follow the finger or mouse in 3D --- */
     stage.addEventListener('pointerdown', function (e) {
-      if (e.pointerType !== 'mouse' || e.button !== 0) return;
-      dragging = true;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (activePointer !== null) return;
+      activePointer = e.pointerId;
       dragStartX = e.clientX;
-      dragFrom = stage.scrollLeft;
+      dragStartPos = position;
+      dragMoved = false;
       stage.classList.add('is-dragging');
       try {
         if (stage.setPointerCapture) stage.setPointerCapture(e.pointerId);
       } catch (err) { /* pointer already released */ }
-      e.preventDefault();
+      if (e.pointerType === 'mouse') e.preventDefault();
     });
 
     stage.addEventListener('pointermove', function (e) {
-      if (!dragging) return;
+      if (activePointer !== e.pointerId) return;
       var dx = e.clientX - dragStartX;
-      stage.scrollLeft = dragFrom + (rtl ? dx : -dx);
+      if (Math.abs(dx) > 6) dragMoved = true;
+
+      var maxI = GALLERY.length - 1;
+      var next = dragStartPos - dx / step;  /* dragging left moves to the next photo */
+      if (next < 0) next = next * 0.35;     /* soft resistance at the two ends */
+      if (next > maxI) next = maxI + (next - maxI) * 0.35;
+      position = next;
+
+      var nearest = Math.max(0, Math.min(maxI, Math.round(position)));
+      if (nearest !== current) {
+        current = nearest;
+        syncUI();
+      }
+      render();
     });
 
-    function endDrag() {
-      if (!dragging) return;
-      dragging = false;
+    function endDrag(e) {
+      if (activePointer === null) return;
+      if (e && e.pointerId !== undefined && e.pointerId !== activePointer) return;
+      activePointer = null;
       stage.classList.remove('is-dragging');
+
+      var maxI = GALLERY.length - 1;
+      var startIndex = Math.round(dragStartPos);
+      var target = Math.round(position);
+      if (target === startIndex && Math.abs(position - dragStartPos) > 0.12) {
+        target = startIndex + (position > dragStartPos ? 1 : -1);
+      }
+      target = Math.max(0, Math.min(maxI, target));
+
+      if (dragMoved) {
+        suppressClick = true;
+        window.setTimeout(function () { suppressClick = false; }, 60);
+      }
+      show(target);
     }
 
     stage.addEventListener('pointerup', endDrag);
     stage.addEventListener('pointercancel', endDrag);
     stage.addEventListener('pointerleave', function (e) {
-      if (e.pointerType === 'mouse') endDrag();
+      if (e.pointerType === 'mouse' && activePointer === e.pointerId) endDrag(e);
     });
 
+    /* Keyboard: in RTL the next photo sits on the left. */
+    stage.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') { show(current + 1); e.preventDefault(); }
+      else if (e.key === 'ArrowRight') { show(current - 1); e.preventDefault(); }
+      else if (e.key === 'Home') { show(0); e.preventDefault(); }
+      else if (e.key === 'End') { show(GALLERY.length - 1); e.preventDefault(); }
+    });
+
+    function refresh() {
+      measure();
+      render();
+    }
+
+    window.addEventListener('resize', refresh);
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(refresh).observe(stage);
+    }
+
+    if (doc.fonts && doc.fonts.ready && doc.fonts.ready.then) {
+      doc.fonts.ready.then(refresh).catch(function () { /* ignore */ });
+    }
+
     syncUI();
-    layout();
-    window.setTimeout(layout, 120);
+    refresh();
+    window.setTimeout(refresh, 120);
   }
 
   /* ---------------------------------------------------------
