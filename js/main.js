@@ -128,6 +128,43 @@
   }
 
   /* ---------------------------------------------------------
+     4b. Scroll-driven veil on specialized cards
+     The coloured layer and its text fade in as the card scrolls up.
+     Without JS (or with reduced motion) the veil stays fully visible.
+     --------------------------------------------------------- */
+  var veilCards = Array.prototype.slice.call(doc.querySelectorAll('[data-scroll-card]'));
+  if (veilCards.length && !reduceMotion) {
+    root.classList.add('scroll-anim');
+    var veilQueued = false;
+
+    function paintVeilCards() {
+      veilQueued = false;
+      var vh = window.innerHeight || doc.documentElement.clientHeight || 800;
+      var start = vh * 0.96;
+      var end = vh * 0.46;
+      veilCards.forEach(function (card) {
+        var rect = card.getBoundingClientRect();
+        var raw = (start - rect.top) / (start - end);
+        raw = Math.max(0, Math.min(1, raw));
+        var eased = raw * raw * (3 - 2 * raw);
+        card.style.setProperty('--p', eased.toFixed(3));
+      });
+    }
+
+    function requestVeilPaint() {
+      if (!veilQueued) {
+        veilQueued = true;
+        requestAnimationFrame(paintVeilCards);
+      }
+    }
+
+    window.addEventListener('scroll', requestVeilPaint, { passive: true });
+    window.addEventListener('resize', requestVeilPaint);
+    window.addEventListener('load', requestVeilPaint);
+    paintVeilCards();
+  }
+
+  /* ---------------------------------------------------------
      5. Animated counters (Persian digits)
      --------------------------------------------------------- */
   var counters = doc.querySelectorAll('[data-count]');

@@ -1148,7 +1148,7 @@ a.contact-card:hover .contact-card__arrow{opacity:1;transform:translateX(-4px)}
   .nav__list{gap:0}
   .nav__link{font-size:.82rem;padding:10px 4px}
 }
-@media (max-width:1180px){
+@media (max-width:1500px){
   .header__address{display:none}
 }
 
@@ -1166,7 +1166,7 @@ a.contact-card:hover .contact-card__arrow{opacity:1;transform:translateX(-4px)}
   transform:translateY(-2px);box-shadow:var(--shadow-brand);
 }
 
-@media (max-width:1180px){
+@media (max-width:1500px){
   .header__loc{display:inline-flex}
   .header__actions{margin-inline-start:auto}
 }
@@ -1470,4 +1470,94 @@ a.contact-card:hover .contact-card__arrow{opacity:1;transform:translateX(-4px)}
   .hero__panel::after{animation:none;opacity:0}
   .service-card:hover::after{animation:none;opacity:0}
   .cert-progress span.is-running{animation:none;transform:scaleX(0)}
+}
+
+/* ---------- 36. Specialized services + hybrid problems (scroll veil) ---------- */
+.section--special{
+  background:
+    radial-gradient(700px 420px at 92% 10%,rgba(143,220,160,.16),transparent 64%),
+    linear-gradient(180deg,#F4FBF6 0%,#FFFFFF 100%);
+  padding-block-start:clamp(56px,7vw,96px);
+}
+.section--problems{
+  background:
+    radial-gradient(700px 420px at 6% 8%,rgba(0,119,204,.10),transparent 64%),
+    linear-gradient(180deg,#FFFFFF 0%,#F1F8FF 100%);
+}
+.special-grid{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:clamp(14px,2vw,24px);
+}
+.special-card{position:relative;min-width:0}
+.special-card__media{
+  position:relative;margin:0;overflow:hidden;isolation:isolate;
+  aspect-ratio:4/5;border-radius:var(--r-lg);
+  background:#0A2338;
+  border:1px solid rgba(0,51,102,.08);
+  box-shadow:0 30px 60px -42px rgba(0,31,63,.65);
+  transition:transform .5s var(--ease),box-shadow .5s var(--ease);
+}
+.special-card:hover .special-card__media{
+  transform:translateY(-6px);
+  box-shadow:0 44px 76px -42px rgba(0,102,51,.55);
+}
+.special-card__img{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;object-position:center;
+  transform-origin:center;
+  transition:transform .8s var(--ease);
+}
+.special-card:hover .special-card__img{transform:scale(1.045)}
+.special-card__veil{
+  position:absolute;inset:0;z-index:1;
+  display:flex;flex-direction:column;justify-content:flex-end;gap:6px;
+  padding:clamp(18px,2.2vw,26px);
+  color:#fff;
+  background:
+    radial-gradient(120% 80% at 100% 100%,rgba(0,102,51,.55),transparent 60%),
+    linear-gradient(to top,rgba(0,28,48,.95) 0%,rgba(0,51,102,.82) 34%,rgba(0,102,51,.48) 62%,rgba(0,119,204,.10) 86%,transparent 100%);
+  opacity:1;
+}
+.special-card--blue .special-card__veil,.special-grid--blue .special-card__veil{
+  background:
+    radial-gradient(120% 80% at 0% 100%,rgba(0,119,204,.55),transparent 60%),
+    linear-gradient(to top,rgba(0,22,44,.96) 0%,rgba(0,51,102,.84) 36%,rgba(0,90,150,.52) 64%,rgba(0,119,204,.12) 88%,transparent 100%);
+}
+.special-card__num{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:34px;height:34px;border-radius:50%;
+  font-size:.74rem;font-weight:800;line-height:1;
+  color:#EAF7EC;background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.3);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  margin-block-end:2px;
+}
+.special-card__title{font-size:clamp(1.02rem,.92rem + .4vw,1.24rem);font-weight:800;line-height:1.6;text-wrap:balance}
+.special-card__text{font-size:.82rem;line-height:1.95;color:rgba(236,247,242,.9)}
+
+/* Scroll-driven veil: JS adds .scroll-anim to <html> and sets --p from 0 to 1 */
+.scroll-anim .special-card__veil{
+  opacity:var(--p,0);
+  transform:translateY(calc((1 - var(--p,0)) * 16px));
+  transition:opacity .18s linear,transform .18s linear;
+  will-change:opacity,transform;
+}
+.scroll-anim .special-card__img{
+  transform:scale(calc(1.12 - var(--p,0) * .12));
+  transition:transform .18s linear;
+  will-change:transform;
+}
+.scroll-anim .special-card:hover .special-card__img{transform:scale(calc(1.16 - var(--p,0) * .12))}
+.scroll-anim .special-card__num{opacity:var(--p,0);transform:scale(calc(.7 + var(--p,0) * .3))}
+
+@media (max-width:1080px){
+  .special-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:560px){
+  .special-grid{grid-template-columns:1fr}
+  .special-card__media{aspect-ratio:5/4}
+  .special-card__text{font-size:.86rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .scroll-anim .special-card__veil,.scroll-anim .special-card__img,.scroll-anim .special-card__num{transition:none;transform:none;opacity:1}
 }
