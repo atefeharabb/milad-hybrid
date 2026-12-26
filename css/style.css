@@ -1912,8 +1912,8 @@ html{scroll-padding-top:calc(var(--header-h) + 16px)}
   .portfolio-gallery{margin-block-start:34px;padding-block-start:30px}
   .gallery__meta{grid-template-columns:1fr 1fr}
   .gallery__meta>div:last-child{display:none}
-  .about__side{text-align:start;justify-items:start}
-  .about__side .about__contact{justify-content:flex-start}
+  .about__side{text-align:center;justify-items:center}
+  .about__side .about__contact{justify-content:center}
   .about__side .about__chip{flex:1 1 auto;justify-content:center}
   .faq-item summary{font-size:.88rem;padding:14px;gap:10px}
   .faq-item summary::after{width:25px;height:25px;font-size:1rem}
