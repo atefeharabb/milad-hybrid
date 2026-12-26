@@ -242,12 +242,6 @@
      --------------------------------------------------------- */
   var GALLERY = [
     {
-      src: 'assets/IMG_1952.PNG',
-      alt: 'کلینیک تخصصی خودروهای هیبریدی میلاد در سبزوار؛ تصویر معرفی با شماره تماس',
-      kicker: 'معرفی کلینیک',
-      caption: 'کلینیک تخصصی خودروهای هیبریدی میلاد — سبزوار'
-    },
-    {
       src: 'assets/photo_2026-11-20_12-10-39.jpg',
       alt: 'نشان کرومی HYBRID روی بدنه سفید خودروی هیبریدی',
       kicker: 'امضای هیبرید',
@@ -563,6 +557,7 @@
 
   function playVideo() {
     if (!player) return;
+    if (player.error) player.load();
     var attempt = player.play();
     if (attempt && typeof attempt.catch === 'function') attempt.catch(function () { /* autoplay blocked */ });
   }
@@ -583,7 +578,10 @@
     player.src = encodePath(thumb.dataset.src);
     player.load();
     player.muted = true;
-    playVideo();
+    player.play().catch(function () {
+      // Autoplay can be blocked; a second attempt on the next tap usually works.
+      if (videoNow) videoNow.textContent = (thumb.dataset.title || '') + ' — برای پخش، دکمه پخش را بزنید';
+    });
   }
 
   thumbs.forEach(function (thumb) {
@@ -617,10 +615,16 @@
     player.addEventListener('play', function () {
       if (thumbs.length && !userStarted) player.muted = true;
     });
-    // Some browsers reject QuickTime on file:// — tell the visitor instead of a dead frame.
+    // Only report a real source failure; ignore harmless aborts while switching clips.
     player.addEventListener('error', function () {
       if (!videoNow) return;
-      videoNow.textContent = 'پخش این ویدیو در مرورگر شما ممکن نیست';
+      if (player.networkState === 3 && player.error) {
+        videoNow.textContent = 'پخش این ویدیو ممکن نشد؛ لطفاً دوباره تلاش کنید';
+      }
+    });
+    player.addEventListener('playing', function () {
+      var active = doc.querySelector('.video-thumb.is-active');
+      if (videoNow && active && active.dataset.title) videoNow.textContent = active.dataset.title;
     });
   }
 
@@ -639,7 +643,7 @@
   /* ---------------------------------------------------------
      10. Introduction: certificate slider
      --------------------------------------------------------- */
-  var certRoot = doc.getElementById('credentials');
+  var certRoot = doc.querySelector('.cert-slider');
   if (certRoot) {
     var certSlides = Array.prototype.slice.call(certRoot.querySelectorAll('.cert-slide'));
     var certStage = doc.getElementById('certStage');
