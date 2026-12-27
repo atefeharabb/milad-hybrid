@@ -89,6 +89,7 @@
       if (!li) return;
       var open = li.classList.toggle('is-open');
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (!open) btn.blur();
     });
   });
   doc.addEventListener('keydown', function (e) {
