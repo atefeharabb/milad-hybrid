@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://miladhybrid.com/sitemap.xml
