@@ -53,6 +53,13 @@
     header.classList.toggle('is-nav-open', open);
     navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     navToggle.setAttribute('aria-label', open ? 'بستن منو' : 'باز کردن منو');
+    if (!open) {
+      doc.querySelectorAll('.nav__item--has-submenu.is-open').forEach(function (li) {
+        li.classList.remove('is-open');
+        var t = li.querySelector('.nav__submenu-toggle');
+        if (t) t.setAttribute('aria-expanded', 'false');
+      });
+    }
     if (scrim) {
       if (open) {
         scrim.hidden = false;
@@ -73,6 +80,16 @@
   if (scrim) scrim.addEventListener('click', function () { setNav(false); });
   navLinks.forEach(function (link) {
     link.addEventListener('click', function () { setNav(false); });
+  });
+  doc.querySelectorAll('.nav__submenu-toggle').forEach(function (btn) {
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var li = btn.closest('.nav__item--has-submenu');
+      if (!li) return;
+      var open = li.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
   });
   doc.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && header && header.classList.contains('is-nav-open')) setNav(false);

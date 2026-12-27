@@ -1,0 +1,3 @@
+RewriteEngine On
+RewriteCond %{HTTP_HOST} ^www\.miladhybrid\.com$ [NC]
+RewriteRule ^(.*)$ https://miladhybrid.com/$1 [R=301,L]
