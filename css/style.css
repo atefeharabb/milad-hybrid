@@ -994,8 +994,7 @@ a.contact-card:hover .contact-card__arrow{opacity:1;transform:translateX(-4px)}
   .nav__submenu-toggle svg{transition:transform .2s ease}
   .nav__item--has-submenu.is-open > .nav__submenu-toggle svg{transform:rotate(180deg)}
   .nav__submenu{display:none;position:static;box-shadow:none;border:0;padding:0;margin:4px 0 8px 12px;width:100%}
-  .nav__item--has-submenu.is-open > .nav__submenu,
-  .nav__item--has-submenu:focus-within > .nav__submenu{display:block}
+  .nav__item--has-submenu.is-open > .nav__submenu{display:block}
   .nav__submenu li a{font-size:.92rem;padding:8px 10px}
   .nav__link:hover,.nav__link.is-active{background:var(--ice)}
   .nav__footer{display:grid;gap:6px;margin-block-start:12px;padding-block-start:12px;border-block-start:1px solid var(--line)}
