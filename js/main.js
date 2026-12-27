@@ -46,7 +46,7 @@
      --------------------------------------------------------- */
   var navToggle = doc.getElementById('navToggle');
   var scrim = doc.getElementById('navScrim');
-  var navLinks = doc.querySelectorAll('.nav a[href^="#"]');
+  var navLinks = doc.querySelectorAll('.nav a');
 
   function setNav(open) {
     if (!header || !navToggle) return;
